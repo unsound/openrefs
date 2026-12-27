@@ -337,6 +337,16 @@
 #define FSAPI_IFELSE_LINUX_7_3(a, b) b
 #endif
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+#define FSAPI_IF_LINUX_7_4(...) __VA_ARGS__
+#define FSAPI_NOT_LINUX_7_4(...)
+#define FSAPI_IFELSE_LINUX_7_4(a, b) a
+#else
+#define FSAPI_IF_LINUX_7_4(...)
+#define FSAPI_NOT_LINUX_7_4(...) __VA_ARGS__
+#define FSAPI_IFELSE_LINUX_7_4(a, b) b
+#endif
+
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0))
 #define SSIZE_MAX LONG_MAX
 #endif /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)) */
@@ -922,8 +932,8 @@ const struct inode_operations fsapi_linux_null_inode_operations =
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = NULL,
@@ -1273,6 +1283,9 @@ static struct file_operations fsapi_linux_file_operations = {
 
 static int fsapi_linux_file_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1282,6 +1295,9 @@ static int fsapi_linux_file_inode_op_setattr(
 
 static int fsapi_linux_file_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1327,6 +1343,9 @@ static int fsapi_linux_file_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_file_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -1476,8 +1495,8 @@ static struct inode_operations fsapi_linux_file_inode_operations = {
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = fsapi_linux_file_inode_op_fileattr_set,
@@ -1742,6 +1761,9 @@ static struct dentry* fsapi_linux_dir_inode_op_lookup(
 
 static int fsapi_linux_dir_inode_op_create(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1765,6 +1787,9 @@ static int fsapi_linux_dir_inode_op_unlink(
 
 static int fsapi_linux_dir_inode_op_symlink(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1779,6 +1804,9 @@ static struct dentry* fsapi_linux_dir_inode_op_mkdir(
 static int fsapi_linux_dir_inode_op_mkdir(
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0)) ... */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1793,6 +1821,9 @@ static int fsapi_linux_dir_inode_op_rmdir(
 
 static int fsapi_linux_dir_inode_op_mknod(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1804,6 +1835,9 @@ static int fsapi_linux_dir_inode_op_mknod(
 
 static int fsapi_linux_dir_inode_op_rename(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1816,6 +1850,9 @@ static int fsapi_linux_dir_inode_op_rename(
 
 static int fsapi_linux_dir_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1825,6 +1862,9 @@ static int fsapi_linux_dir_inode_op_setattr(
 
 static int fsapi_linux_dir_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1863,6 +1903,9 @@ static int fsapi_linux_dir_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_dir_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0) */
 		struct user_namespace *mnt_userns,
@@ -1910,8 +1953,8 @@ static const struct inode_operations fsapi_linux_dir_inode_operations = {
 	 *     int) */
 	.readlink = NULL,
 	/* int (*create)(
-	 *     struct mnt_idmap * (>= 6.3),
-	 *     struct user_namespace * (< 6.3, >= 5.12),
+	 *     const (>=7.4) struct mnt_idmap * (>=6.3),
+	 *     struct user_namespace * (<6.3, >=5.12),
 	 *     struct inode *,
 	 *     struct dentry *,
 	 *     umode_t,
@@ -2013,8 +2056,8 @@ static const struct inode_operations fsapi_linux_dir_inode_operations = {
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = fsapi_linux_dir_inode_op_fileattr_set,
@@ -2032,6 +2075,9 @@ static const char* fsapi_linux_symlink_inode_op_get_link(
 
 static int fsapi_linux_symlink_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2041,6 +2087,9 @@ static int fsapi_linux_symlink_inode_op_setattr(
 
 static int fsapi_linux_symlink_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2139,6 +2188,9 @@ static const struct inode_operations fsapi_linux_symlink_inode_operations = {
 
 static int fsapi_linux_special_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2148,6 +2200,9 @@ static int fsapi_linux_special_inode_op_setattr(
 
 static int fsapi_linux_special_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2520,6 +2575,9 @@ static int fsapi_linux_xattr_get(
 static int fsapi_linux_xattr_set(
 		const struct xattr_handler *handler,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *idmap,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *idmap,
@@ -2545,7 +2603,7 @@ static const struct xattr_handler fsapi_linux_xattr_handler = {
 	 *     size_t size) */
 	fsapi_linux_xattr_get,
 	/* int (*set)(const struct xattr_handler *,
-	 *     struct mnt_idmap *idmap, struct dentry *dentry,
+	 *     const (>=7.4) struct mnt_idmap *idmap, struct dentry *dentry,
 	 *     struct inode *inode, const char *name, const void *buffer,
 	 *     size_t size, int flags) */
 	fsapi_linux_xattr_set,
@@ -4267,6 +4325,9 @@ out:
 
 static int fsapi_linux_file_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -4307,6 +4368,9 @@ static int fsapi_linux_file_inode_op_setattr(
 
 static int fsapi_linux_file_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -4492,6 +4556,9 @@ static int fsapi_linux_file_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_file_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -5072,6 +5139,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_create(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5129,7 +5199,7 @@ static int fsapi_linux_dir_inode_op_create(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5393,6 +5463,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_symlink(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5444,7 +5517,7 @@ static int fsapi_linux_dir_inode_op_symlink(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5550,6 +5623,9 @@ static struct dentry* fsapi_linux_dir_inode_op_mkdir(
 static int fsapi_linux_dir_inode_op_mkdir(
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0)) */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5601,7 +5677,7 @@ static int fsapi_linux_dir_inode_op_mkdir(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5774,6 +5850,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_mknod(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5828,7 +5907,7 @@ static int fsapi_linux_dir_inode_op_mknod(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5934,6 +6013,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_rename(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6059,6 +6141,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6099,6 +6184,9 @@ static int fsapi_linux_dir_inode_op_setattr(
 
 static int fsapi_linux_dir_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6282,6 +6370,9 @@ static int fsapi_linux_dir_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_dir_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -6442,6 +6533,9 @@ out:
 
 static int fsapi_linux_symlink_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6490,6 +6584,9 @@ static int fsapi_linux_symlink_inode_op_setattr(
 
 static int fsapi_linux_symlink_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6672,6 +6769,9 @@ static int fsapi_linux_symlink_inode_op_update_time(
 
 static int fsapi_linux_special_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6712,6 +6812,9 @@ static int fsapi_linux_special_inode_op_setattr(
 
 static int fsapi_linux_special_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -7248,7 +7351,9 @@ static void fsapi_linux_address_space_read_end_io(
 	/* At the moment this is only used for trivially mapped blocks, and only
 	 * for reads. Anything that needs postprocessing to e.g. decrypt data,
 	 * decompress, update checksums, etc. should use the slow I/O path. */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7,4,0))
 	struct page *const page = bh->b_page;
+#endif /* (LINUX_VERSION_CODE < KERNEL_VERSION(7,4,0)) */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0))
 	struct folio *const folio = bh->b_folio;
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)) */
@@ -7282,10 +7387,12 @@ static void fsapi_linux_address_space_read_end_io(
 		page);
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)) ... */
 
-	sys_log_debug("Iterating over buffers to check if %s %p (page %p) is "
+	sys_log_debug("Iterating over buffers to check if %s %p "
+		FSAPI_NOT_LINUX_7_4("(page %p) ") "is "
 		"up to date. Buffer head: %p",
 		FSAPI_IFELSE_LINUX_6_8("folio", "page"),
-		FSAPI_IFELSE_LINUX_6_8(folio, page), page,
+		FSAPI_IFELSE_LINUX_6_8(folio, page),
+		FSAPI_NOT_LINUX_7_4(page,)
 		head_buffer);
 
 	if(!head_buffer) {
@@ -7382,9 +7489,10 @@ static void fsapi_linux_address_space_read_end_io(
 
 	if(unit_io_finished) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0))
-		sys_log_debug("  Unlocking page %p / folio %p with refcount "
-			"%d.",
-			page, folio, folio_ref_count(folio));
+		sys_log_debug("  Unlocking " FSAPI_NOT_LINUX_7_4("page %p / ")
+			"folio %p with refcount %d.",
+			FSAPI_NOT_LINUX_7_4(page,) folio,
+			folio_ref_count(folio));
 
 		folio_detach_private(
 			/* struct folio *folio */
@@ -7396,8 +7504,10 @@ static void fsapi_linux_address_space_read_end_io(
 			/* bool success */
 			unit_uptodate);
 
-		sys_log_debug("  Unlocked page %p / folio %p with refcount %u.",
-			page, folio, folio_ref_count(folio));
+		sys_log_debug("  Unlocked " FSAPI_NOT_LINUX_7_4("page %p / ")
+			"folio %p with refcount %u.",
+			FSAPI_NOT_LINUX_7_4(page,) folio,
+			folio_ref_count(folio));
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,8,0)) */
 		sys_log_debug("  Unlocking page %p with refcount %d.",
 			page, page_ref_count(page));
@@ -8614,6 +8724,9 @@ out:
 static int fsapi_linux_xattr_set(
 		const struct xattr_handler *handler,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *idmap,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *idmap,
