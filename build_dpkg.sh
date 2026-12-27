@@ -51,9 +51,9 @@ if [ ! -z "$GIT_CLEAN" ]; then
     exit 1
 fi
 
-if [ ! -f ../refsprogs_$VERSION.orig.tar.gz ]; then
+if [ ! -f ../openrefs_$VERSION.orig.tar.gz ]; then
     echo "Creating source tarball..."
-    ( ./autogen.sh && ./configure && make dist && mv -vn refsprogs-$VERSION.tar.gz ../refsprogs_$VERSION.orig.tar.gz && make maintainer-clean ) || exit 1
+    ( ./autogen.sh && ./configure && make dist && mv -vn openrefs-$VERSION.tar.gz ../openrefs_$VERSION.orig.tar.gz && make maintainer-clean ) || exit 1
 fi
 
 echo "Building debian packages..."
@@ -61,7 +61,7 @@ git clean -f -d -x debian/ && \
 	./autogen.sh && \
 	./configure && \
 	make dist && \
-	mv -v refsprogs-$VERSION.tar.gz ../refsprogs_$VERSION.orig.tar.gz && \
+	mv -v openrefs-$VERSION.tar.gz ../openrefs_$VERSION.orig.tar.gz && \
 	apt install -y libfuse3-dev && \
 	dpkg-buildpackage -us -uc --diff-ignore="$IGNORE_REGEX" && \
 	apt remove -y libfuse3-dev && \

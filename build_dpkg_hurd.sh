@@ -32,7 +32,7 @@ if [ ! -z "$GIT_CLEAN" ]; then
     exit 1
 fi
 
-if [ ! -f ../refsprogs_$VERSION.orig.tar.gz ]; then
+if [ ! -f ../openrefs_$VERSION.orig.tar.gz ]; then
     echo "Creating source tarball..."
     # TODO: When building in GNU/Hurd for some reason it need the libraries to
     # already be installed on the host system or 'dpkg-buildpackage' will
@@ -45,7 +45,7 @@ if [ ! -f ../refsprogs_$VERSION.orig.tar.gz ]; then
       make install && \
       make clean && \
       make dist && \
-      mv -vn refsprogs-$VERSION.tar.gz ../refsprogs_$VERSION.orig.tar.gz && \
+      mv -vn openrefs-$VERSION.tar.gz ../openrefs_$VERSION.orig.tar.gz && \
       make maintainer-clean ) || exit 1
 fi
 

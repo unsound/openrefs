@@ -27,7 +27,7 @@ fi
 ( sed "s/librefs[0-9][0-9]*/librefs${LIBRARY_VERSION}/g" debian/refsprogs-udeb.lintian-overrides > debian/refsprogs-udeb.lintian-overrides.new && mv debian/refsprogs-udeb.lintian-overrides.new debian/refsprogs-udeb.lintian-overrides ) || exit 1
 
 # Generate changelog entry.
-echo "refsprogs (${VERSION}-${REVISION}) main; urgency=medium" > debian/changelog.new || exit 1
+echo "openrefs (${VERSION}-${REVISION}) main; urgency=medium" > debian/changelog.new || exit 1
 echo "" >> debian/changelog.new || exit 1
 echo "  * New upstream release." >> debian/changelog.new || exit 1
 echo "" >> debian/changelog.new || exit 1

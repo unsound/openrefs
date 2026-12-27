@@ -21,7 +21,7 @@ SONAME = $(shell objdump -p debian/tmp/lib/*/librefs.so.*.* | awk -Fso. '/SONAME
 #endif
 
 upstream:
-	lynx -dump http://github.com/unsound/refsprogs/releases > debian/local/changelog
+	lynx -dump http://github.com/unsound/openrefs/releases > debian/local/changelog
 
 %:
 	dh ${@} --with autoreconf,dkms --parallel

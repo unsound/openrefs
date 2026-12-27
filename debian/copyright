@@ -1,14 +1,14 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: refsprogs
-Upstream-Contact: https://github.com/unsound/refsprogs/issues
-Source: https://github.com/unsound/refsprogs
+Upstream-Name: openrefs
+Upstream-Contact: https://github.com/unsound/openrefs/issues
+Source: https://github.com/unsound/openrefs
 
 Files: *
-Copyright: 2022-2025 Erik Larsson <catacombae@gmail.com>
+Copyright: 2022-2026 Erik Larsson <catacombae@gmail.com>
 License: GPL-2+
 
 Files: debian/*
-Copyright: 2025-     Erik Larsson <catacombae@gmail.com>,
+Copyright: 2025-2026 Erik Larsson <catacombae@gmail.com>,
  2014-     Laszlo Boszormenyi (GCS) <gcs@debian.org>,
  2011-2014 Daniel Baumann <mail@daniel-baumann.ch>,
  2006-2010 Adam Cecile <gandalf@le-vert.net>
