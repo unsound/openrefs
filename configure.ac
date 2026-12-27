@@ -1,6 +1,6 @@
 AC_PREREQ(2.60)
-AC_INIT([refsprogs],[2026.10.23],[catacombae@gmail.com])
-LIBREFS_VERSION="18"
+AC_INIT([openrefs],[2026.12.27],[catacombae@gmail.com])
+LIBREFS_VERSION="19"
 AC_CONFIG_SRCDIR([util/refsls.c])
 
 # Environment
@@ -156,7 +156,10 @@ AC_CHECK_HEADERS([ \
 	sys/disk.h \
 	sys/ioctl.h \
 	sys/stat.h \
+	sys/types.h \
 ])
+
+AC_HEADER_MAJOR
 
 AC_CHECK_HEADERS(
 	[pthread.h],
@@ -325,4 +328,4 @@ AC_CONFIG_FILES([
 ])
 AC_OUTPUT
 
-echo "You can now type 'make' to build refsprogs."
+echo "You can now type 'make' to build OpenReFS."

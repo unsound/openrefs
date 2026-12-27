@@ -337,6 +337,16 @@
 #define FSAPI_IFELSE_LINUX_7_3(a, b) b
 #endif
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+#define FSAPI_IF_LINUX_7_4(...) __VA_ARGS__
+#define FSAPI_NOT_LINUX_7_4(...)
+#define FSAPI_IFELSE_LINUX_7_4(a, b) a
+#else
+#define FSAPI_IF_LINUX_7_4(...)
+#define FSAPI_NOT_LINUX_7_4(...) __VA_ARGS__
+#define FSAPI_IFELSE_LINUX_7_4(a, b) b
+#endif
+
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0))
 #define SSIZE_MAX LONG_MAX
 #endif /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)) */
@@ -922,8 +932,8 @@ const struct inode_operations fsapi_linux_null_inode_operations =
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = NULL,
@@ -962,7 +972,6 @@ static ssize_t fsapi_linux_file_op_aio_read(
 
 #if 0
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0))
-static ssize_t fsapi_linux_file_op_write_iter(
 static ssize_t fsapi_linux_file_op_write_iter(
 		struct kiocb *const iocb,
 		struct iov_iter *const from);
@@ -1274,6 +1283,9 @@ static struct file_operations fsapi_linux_file_operations = {
 
 static int fsapi_linux_file_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1283,6 +1295,9 @@ static int fsapi_linux_file_inode_op_setattr(
 
 static int fsapi_linux_file_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1328,6 +1343,9 @@ static int fsapi_linux_file_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_file_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -1477,8 +1495,8 @@ static struct inode_operations fsapi_linux_file_inode_operations = {
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = fsapi_linux_file_inode_op_fileattr_set,
@@ -1743,6 +1761,9 @@ static struct dentry* fsapi_linux_dir_inode_op_lookup(
 
 static int fsapi_linux_dir_inode_op_create(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1766,6 +1787,9 @@ static int fsapi_linux_dir_inode_op_unlink(
 
 static int fsapi_linux_dir_inode_op_symlink(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1780,6 +1804,9 @@ static struct dentry* fsapi_linux_dir_inode_op_mkdir(
 static int fsapi_linux_dir_inode_op_mkdir(
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0)) ... */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1794,6 +1821,9 @@ static int fsapi_linux_dir_inode_op_rmdir(
 
 static int fsapi_linux_dir_inode_op_mknod(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1805,6 +1835,9 @@ static int fsapi_linux_dir_inode_op_mknod(
 
 static int fsapi_linux_dir_inode_op_rename(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1817,6 +1850,9 @@ static int fsapi_linux_dir_inode_op_rename(
 
 static int fsapi_linux_dir_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1826,6 +1862,9 @@ static int fsapi_linux_dir_inode_op_setattr(
 
 static int fsapi_linux_dir_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -1864,6 +1903,9 @@ static int fsapi_linux_dir_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_dir_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0) */
 		struct user_namespace *mnt_userns,
@@ -1911,8 +1953,8 @@ static const struct inode_operations fsapi_linux_dir_inode_operations = {
 	 *     int) */
 	.readlink = NULL,
 	/* int (*create)(
-	 *     struct mnt_idmap * (>= 6.3),
-	 *     struct user_namespace * (< 6.3, >= 5.12),
+	 *     const (>=7.4) struct mnt_idmap * (>=6.3),
+	 *     struct user_namespace * (<6.3, >=5.12),
 	 *     struct inode *,
 	 *     struct dentry *,
 	 *     umode_t,
@@ -2014,8 +2056,8 @@ static const struct inode_operations fsapi_linux_dir_inode_operations = {
 	.set_acl = NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 	/* int (*fileattr_set)(
-	 *     struct user_namespace *mnt_userns,(<=6.2-ish)
-	 *     struct mnt_idmap *mnt_userns, (>=6.5-ish),
+	 *     struct user_namespace *mnt_userns, (<6.3)
+	 *     const (>=7.4) struct mnt_idmap *mnt_userns, (>=6.3),
 	 *     struct dentry *dentry,
 	 *     struct fileattr *fa) */
 	.fileattr_set = fsapi_linux_dir_inode_op_fileattr_set,
@@ -2033,6 +2075,9 @@ static const char* fsapi_linux_symlink_inode_op_get_link(
 
 static int fsapi_linux_symlink_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2042,6 +2087,9 @@ static int fsapi_linux_symlink_inode_op_setattr(
 
 static int fsapi_linux_symlink_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2140,6 +2188,9 @@ static const struct inode_operations fsapi_linux_symlink_inode_operations = {
 
 static int fsapi_linux_special_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2149,6 +2200,9 @@ static int fsapi_linux_special_inode_op_setattr(
 
 static int fsapi_linux_special_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -2521,6 +2575,9 @@ static int fsapi_linux_xattr_get(
 static int fsapi_linux_xattr_set(
 		const struct xattr_handler *handler,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *idmap,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *idmap,
@@ -2546,7 +2603,7 @@ static const struct xattr_handler fsapi_linux_xattr_handler = {
 	 *     size_t size) */
 	fsapi_linux_xattr_get,
 	/* int (*set)(const struct xattr_handler *,
-	 *     struct mnt_idmap *idmap, struct dentry *dentry,
+	 *     const (>=7.4) struct mnt_idmap *idmap, struct dentry *dentry,
 	 *     struct inode *inode, const char *name, const void *buffer,
 	 *     size_t size, int flags) */
 	fsapi_linux_xattr_set,
@@ -2590,25 +2647,28 @@ static void fsapi_linux_attributes_to_inode(
 	else {
 		set_nlink(ino, attributes->is_directory ? 3 : 1);
 	}
-#if 0
 	if(attributes->valid & FSAPI_NODE_ATTRIBUTE_TYPE_ALLOCATION_BLOCK_SIZE)
 	{
-		ino->i_blkbits = ffs(attributes->allocation_block_size);
+		ino->i_blkbits =
+			ffs((u32) (attributes->allocation_block_size >> 32));
+		if(ino->i_blkbits) {
+			ino->i_blkbits += 32;
+		}
+		else {
+			ino->i_blkbits =
+				ffs((u32) attributes->allocation_block_size);
+		}
 	}
-	else
-#endif
-	{
-		ino->i_blkbits = PAGE_SHIFT;
+	else {
+		ino->i_blkbits = ffs(128UL * 1024UL);
 	}
 	if(attributes->valid & FSAPI_NODE_ATTRIBUTE_TYPE_INODE_NUMBER) {
 		ino->i_ino = attributes->inode_number;
 	}
-#if 0
 	if(attributes->valid & FSAPI_NODE_ATTRIBUTE_TYPE_DEVICE_NUMBER) {
-		rdev = MKDEV(attributes->device_number_major,
-			attributes->device_number_minor);
+		rdev = MKDEV(attributes->device_number.major,
+			attributes->device_number.minor);
 	}
-#endif
 	if(attributes->valid & FSAPI_NODE_ATTRIBUTE_TYPE_UID) {
 		ino->i_uid = KUIDT_INIT(attributes->uid);
 	}
@@ -3627,27 +3687,27 @@ static int fsapi_linux_read_handle_io(
 		(fsapi_linux_read_iocontext*) context;
 
 	int err = 0;
-	sys_iohandler iohandler;
+	sys_iotarget iotarget;
 
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iotarget, 0, sizeof(iotarget));
 
 	sys_log_debug("Transferring %" PRIuz " bytes from device offset "
 		"%" PRIu64 " to user buffer %p, offset %" PRIuz "...",
 		PRAuz(size), PRAu64(offset), iocontext->buf,
 		PRAuz(iocontext->bytes_read));
 
-	iohandler.context = iocontext;
-	iohandler.copy_data = fsapi_linux_read_copy_data;
+	iotarget.context = iocontext;
+	iotarget.copy_data = fsapi_linux_read_copy_data;
 
-	err = sys_device_pread_iohandler(
+	err = sys_device_pread_iotarget(
 		/* sys_device *dev */
 		dev,
 		/* u64 offset */
 		offset,
 		/* size_t nbytes */
 		size,
-		/* sys_iohandler *iohandler */
-		&iohandler);
+		/* sys_iotarget *iotarget */
+		&iotarget);
 
 	return err;
 }
@@ -3669,14 +3729,14 @@ static ssize_t fsapi_linux_file_op_read(
 	int ret = 0;
 	int err = 0;
 	fsapi_linux_read_iocontext iocontext;
-	sys_iohandler iohandler;
+	sys_iotarget iotarget;
 
 	fsapi_linux_op_log_enter("file=%p, buf=%p, size=%" PRIuz ", "
 		"offset=%p (->%" PRId64 ")",
 		file, buf, PRAuz(size), offset, PRAd64(offset ? *offset : 0));
 
 	memset(&iocontext, 0, sizeof(iocontext));
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iotarget, 0, sizeof(iotarget));
 
 	if(!vol) {
 		ret = -EIO;
@@ -3684,9 +3744,9 @@ static ssize_t fsapi_linux_file_op_read(
 	}
 
 	iocontext.buf = buf;
-	iohandler.context = &iocontext;
-	iohandler.handle_io = fsapi_linux_read_handle_io;
-	iohandler.copy_data = fsapi_linux_read_copy_data;
+	iotarget.context = &iocontext;
+	iotarget.handle_io = fsapi_linux_read_handle_io;
+	iotarget.copy_data = fsapi_linux_read_copy_data;
 
 	err = fsapi_node_read(
 		/* fsapi_volume *vol */
@@ -3697,8 +3757,8 @@ static ssize_t fsapi_linux_file_op_read(
 		*offset,
 		/* size_t size */
 		size,
-		/* fsapi_iohandler *iohandler */
-		&iohandler);
+		/* sys_iotarget *iotarget */
+		&iotarget);
 	if(err) {
 		ret = -err;
 	}
@@ -3771,14 +3831,14 @@ static ssize_t fsapi_linux_file_op_write(
 	ssize_t ret = 0;
 	int err = 0;
 	fsapi_linux_write_iocontext iocontext;
-	sys_iohandler iohandler;
+	sys_iosource iosource;
 
 	fsapi_linux_op_log_enter("file=%p, buf=%p, size=%" PRIuz ", "
 		"offset=%p (->%" PRId64 ")",
 		file, buf, PRAuz(size), offset, PRAd64(offset ? *offset : 0));
 
 	memset(&iocontext, 0, sizeof(iocontext));
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iosource, 0, sizeof(iosource));
 
 	if(!vol) {
 		ret = -EIO;
@@ -3786,8 +3846,8 @@ static ssize_t fsapi_linux_file_op_write(
 	}
 
 	iocontext.buf = buf;
-	iohandler.context = &iocontext;
-	iohandler.get_data = fsapi_linux_write_get_data;
+	iosource.context = &iocontext;
+	iosource.get_data = fsapi_linux_write_get_data;
 
 	err = fsapi_node_write(
 		/* fsapi_volume *vol */
@@ -3798,8 +3858,8 @@ static ssize_t fsapi_linux_file_op_write(
 		*offset,
 		/* size_t size */
 		size,
-		/* fsapi_iohandler *iohandler */
-		&iohandler);
+		/* sys_iosource *iosource */
+		&iosource);
 	if(err) {
 		ret = -err;
 	}
@@ -4265,6 +4325,9 @@ out:
 
 static int fsapi_linux_file_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -4305,6 +4368,9 @@ static int fsapi_linux_file_inode_op_setattr(
 
 static int fsapi_linux_file_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -4490,6 +4556,9 @@ static int fsapi_linux_file_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_file_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -5070,6 +5139,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_create(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5127,7 +5199,7 @@ static int fsapi_linux_dir_inode_op_create(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5391,6 +5463,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_symlink(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5442,7 +5517,7 @@ static int fsapi_linux_dir_inode_op_symlink(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5548,6 +5623,9 @@ static struct dentry* fsapi_linux_dir_inode_op_mkdir(
 static int fsapi_linux_dir_inode_op_mkdir(
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0)) */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5599,7 +5677,7 @@ static int fsapi_linux_dir_inode_op_mkdir(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5772,6 +5850,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_mknod(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -5826,7 +5907,7 @@ static int fsapi_linux_dir_inode_op_mknod(
 
 	inode_init_owner(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
-		/* struct mnt_idmap *idmap */
+		/* const (>=7.4) struct mnt_idmap *idmap */
 		namespace,
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0)) */
 		/* struct inode *inode */
@@ -5932,6 +6013,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_rename(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6057,6 +6141,9 @@ out:
 
 static int fsapi_linux_dir_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6097,6 +6184,9 @@ static int fsapi_linux_dir_inode_op_setattr(
 
 static int fsapi_linux_dir_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6280,6 +6370,9 @@ static int fsapi_linux_dir_inode_op_update_time(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0))
 static int fsapi_linux_dir_inode_op_fileattr_set(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *mnt_userns,
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,3,0)) */
 		struct user_namespace *mnt_userns,
@@ -6440,6 +6533,9 @@ out:
 
 static int fsapi_linux_symlink_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6488,6 +6584,9 @@ static int fsapi_linux_symlink_inode_op_setattr(
 
 static int fsapi_linux_symlink_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6670,6 +6769,9 @@ static int fsapi_linux_symlink_inode_op_update_time(
 
 static int fsapi_linux_special_inode_op_setattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -6710,6 +6812,9 @@ static int fsapi_linux_special_inode_op_setattr(
 
 static int fsapi_linux_special_inode_op_getattr(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *namespace,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *namespace,
@@ -7246,7 +7351,9 @@ static void fsapi_linux_address_space_read_end_io(
 	/* At the moment this is only used for trivially mapped blocks, and only
 	 * for reads. Anything that needs postprocessing to e.g. decrypt data,
 	 * decompress, update checksums, etc. should use the slow I/O path. */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7,4,0))
 	struct page *const page = bh->b_page;
+#endif /* (LINUX_VERSION_CODE < KERNEL_VERSION(7,4,0)) */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0))
 	struct folio *const folio = bh->b_folio;
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)) */
@@ -7280,10 +7387,12 @@ static void fsapi_linux_address_space_read_end_io(
 		page);
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)) ... */
 
-	sys_log_debug("Iterating over buffers to check if %s %p (page %p) is "
+	sys_log_debug("Iterating over buffers to check if %s %p "
+		FSAPI_NOT_LINUX_7_4("(page %p) ") "is "
 		"up to date. Buffer head: %p",
 		FSAPI_IFELSE_LINUX_6_8("folio", "page"),
-		FSAPI_IFELSE_LINUX_6_8(folio, page), page,
+		FSAPI_IFELSE_LINUX_6_8(folio, page),
+		FSAPI_NOT_LINUX_7_4(page,)
 		head_buffer);
 
 	if(!head_buffer) {
@@ -7380,9 +7489,10 @@ static void fsapi_linux_address_space_read_end_io(
 
 	if(unit_io_finished) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0))
-		sys_log_debug("  Unlocking page %p / folio %p with refcount "
-			"%d.",
-			page, folio, folio_ref_count(folio));
+		sys_log_debug("  Unlocking " FSAPI_NOT_LINUX_7_4("page %p / ")
+			"folio %p with refcount %d.",
+			FSAPI_NOT_LINUX_7_4(page,) folio,
+			folio_ref_count(folio));
 
 		folio_detach_private(
 			/* struct folio *folio */
@@ -7394,8 +7504,10 @@ static void fsapi_linux_address_space_read_end_io(
 			/* bool success */
 			unit_uptodate);
 
-		sys_log_debug("  Unlocked page %p / folio %p with refcount %u.",
-			page, folio, folio_ref_count(folio));
+		sys_log_debug("  Unlocked " FSAPI_NOT_LINUX_7_4("page %p / ")
+			"folio %p with refcount %u.",
+			FSAPI_NOT_LINUX_7_4(page,) folio,
+			folio_ref_count(folio));
 #else /* (LINUX_VERSION_CODE < KERNEL_VERSION(6,8,0)) */
 		sys_log_debug("  Unlocking page %p with refcount %d.",
 			page, page_ref_count(page));
@@ -7584,10 +7696,10 @@ static int fsapi_linux_address_space_op_readpage(
 	int ret = 0;
 	size_t data_size = 0;
 	u64 read_offset = 0;
-	fsapi_iohandler iohandler;
+	sys_iotarget iotarget;
 	fsapi_linux_address_space_read_context context;
 
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iotarget, 0, sizeof(iotarget));
 	memset(&context, 0, sizeof(context));
 
 	fsapi_linux_op_log_enter("file=%p, "
@@ -7620,14 +7732,14 @@ static int fsapi_linux_address_space_op_readpage(
 	context.block_size_mask = (size_t) ~(context.block_size - 1);
 	context.remaining_size = data_size;
 
-	iohandler.context = &context;
-	iohandler.handle_io = fsapi_linux_address_space_read_handle_io;
-	iohandler.handle_hole = fsapi_linux_address_space_read_handle_hole;
-	iohandler.copy_data = fsapi_linux_address_space_read_copy_data;
+	iotarget.context = &context;
+	iotarget.handle_io = fsapi_linux_address_space_read_handle_io;
+	iotarget.handle_hole = fsapi_linux_address_space_read_handle_hole;
+	iotarget.copy_data = fsapi_linux_address_space_read_copy_data;
 
 	sys_log_debug("Reading %" PRIuz " bytes from file offset %" PRIu64 " "
-		"into iohandler %p.",
-		PRAuz(data_size), PRAu64(read_offset), &iohandler);
+		"into iotarget %p.",
+		PRAuz(data_size), PRAu64(read_offset), &iotarget);
 
 	err = fsapi_node_read(
 		/* fsapi_volume *vol */
@@ -7638,8 +7750,8 @@ static int fsapi_linux_address_space_op_readpage(
 		read_offset,
 		/* size_t size */
 		data_size,
-		/* fsapi_iohandler *iohandler */
-		&iohandler);
+		/* sys_iotarget *iotarget */
+		&iotarget);
 	if(err) {
 		sys_log_perror(err, "Error reading from node");
 		ret = -err;
@@ -8135,10 +8247,10 @@ static int fsapi_linux_address_space_op_readpages(
 	int err = 0;
 	size_t data_size = 0;
 	u64 read_offset = 0;
-	fsapi_iohandler iohandler;
+	sys_iotarget iotarget;
 	fsapi_linux_address_space_read_context context;
 
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iotarget, 0, sizeof(iotarget));
 	memset(&context, 0, sizeof(context));
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,18,0))
@@ -8207,14 +8319,14 @@ static int fsapi_linux_address_space_op_readpages(
 	read_offset = ((u64) context.page->index) * PAGE_SIZE;
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(5,18,0)) ... */
 
-	iohandler.context = &context;
-	iohandler.handle_io = fsapi_linux_address_space_readahead_handle_io;
-	iohandler.handle_hole = fsapi_linux_address_space_readahead_handle_hole;
-	iohandler.copy_data = fsapi_linux_address_space_readahead_copy_data;
+	iotarget.context = &context;
+	iotarget.handle_io = fsapi_linux_address_space_readahead_handle_io;
+	iotarget.handle_hole = fsapi_linux_address_space_readahead_handle_hole;
+	iotarget.copy_data = fsapi_linux_address_space_readahead_copy_data;
 
 	sys_log_debug("Reading %" PRIuz " bytes from file offset %" PRIu64 " "
-		"into iohandler %p.",
-		PRAuz(data_size), PRAu64(read_offset), &iohandler);
+		"into iotarget %p.",
+		PRAuz(data_size), PRAu64(read_offset), &iotarget);
 
 	err = fsapi_node_read(
 		/* fsapi_volume *vol */
@@ -8225,8 +8337,8 @@ static int fsapi_linux_address_space_op_readpages(
 		read_offset,
 		/* size_t size */
 		data_size,
-		/* fsapi_iohandler *iohandler */
-		&iohandler);
+		/* sys_iotarget *iotarget */
+		&iotarget);
 	if(err) {
 		sys_log_perror(err, "Error reading from node");
 		ret = -err;
@@ -8527,12 +8639,12 @@ static int fsapi_linux_xattr_get(
 
 	int ret = 0;
 	int err = 0;
-	fsapi_iohandler_buffer_context buffer_context;
-	sys_iohandler iohandler;
+	fsapi_iotarget_buffer_context buffer_context;
+	sys_iotarget iotarget;
 	u64 xattr_size = 0;
 
 	memset(&buffer_context, 0, sizeof(buffer_context));
-	memset(&iohandler, 0, sizeof(iohandler));
+	memset(&iotarget, 0, sizeof(iotarget));
 
 	fsapi_linux_op_log_enter(
 		"handler=%p, "
@@ -8554,12 +8666,11 @@ static int fsapi_linux_xattr_get(
 	}
 
 	if(size) {
-		buffer_context.buf.rw = value;
+		buffer_context.buf = value;
 		buffer_context.remaining_size = size;
-		buffer_context.is_read = SYS_TRUE;
-		iohandler.context = &buffer_context;
-		iohandler.handle_io = fsapi_iohandler_buffer_handle_io;
-		iohandler.copy_data = fsapi_iohandler_buffer_copy_data;
+		iotarget.context = &buffer_context;
+		iotarget.handle_io = fsapi_iotarget_buffer_handle_io;
+		iotarget.copy_data = fsapi_iotarget_buffer_copy_data;
 	}
 
 	err = fsapi_node_read_extended_attribute(
@@ -8575,8 +8686,8 @@ static int fsapi_linux_xattr_get(
 		0,
 		/* size_t size */
 		size,
-		/* fsapi_iohandler *iohandler */
-		size ? &iohandler : NULL,
+		/* sys_iotarget *iotarget */
+		size ? &iotarget : NULL,
 		/* u64 *out_xattr_size */
 		size ? NULL : &xattr_size);
 	if(err == ENOENT) {
@@ -8613,6 +8724,9 @@ out:
 static int fsapi_linux_xattr_set(
 		const struct xattr_handler *handler,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,3,0))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0))
+		const
+#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(7,4,0)) */
 		struct mnt_idmap *idmap,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(5,12,0))
 		struct user_namespace *idmap,
@@ -8659,18 +8773,17 @@ static int fsapi_linux_xattr_set(
 	}
 
 	if(value) {
-		fsapi_iohandler_buffer_context buffer_context;
-		sys_iohandler iohandler;
+		fsapi_iosource_buffer_context buffer_context;
+		sys_iosource iosource;
 
 		memset(&buffer_context, 0, sizeof(buffer_context));
-		memset(&iohandler, 0, sizeof(iohandler));
+		memset(&iosource, 0, sizeof(iosource));
 
-		buffer_context.buf.ro = value;
+		buffer_context.buf = value;
 		buffer_context.remaining_size = size;
-		buffer_context.is_read = SYS_FALSE;
-		iohandler.context = &buffer_context;
-		iohandler.handle_io = fsapi_iohandler_buffer_handle_io;
-		iohandler.get_data = fsapi_iohandler_buffer_get_data;
+		iosource.context = &buffer_context;
+		iosource.handle_io = fsapi_iosource_buffer_handle_io;
+		iosource.get_data = fsapi_iosource_buffer_get_data;
 
 		err = fsapi_node_write_extended_attribute(
 			/* fsapi_volume *vol */
@@ -8691,8 +8804,8 @@ static int fsapi_linux_xattr_set(
 			0,
 			/* size_t size */
 			size,
-			/* fsapi_iohandler *iohandler */
-			&iohandler);
+			/* sys_iosource *iosource */
+			&iosource);
 	}
 	else {
 		err = fsapi_node_remove_extended_attribute(

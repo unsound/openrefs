@@ -48,6 +48,40 @@ typedef struct {
 	size_t entries_count;
 } fsapi_options_specification;
 
+#define fsapi_options_log_missing_value(name, suffix) \
+	sys_log_error("Missing value for mount option \"%s\"%s.", \
+		(name), (suffix))
+
+#define fsapi_options_log_duplicate_definition(name) \
+	sys_log_error("Duplicate definition of mount option \"%s\".", \
+		(name));
+
+#define fsapi_options_log_invalid_value(value_length, value, name, suffix) \
+	sys_log_error("Invalid value \"%" PRIbs "\" for mount option " \
+		"\"%s\"%s.", PRAbs((value_length), (value)), (name), (suffix))
+
+sys_bool fsapi_options_parse_generic_unsigned_integer_value(
+		const char *const name,
+		const u64 max_value,
+		const char *const value,
+		const size_t value_length,
+		u64 *const out_value,
+		sys_bool *const out_value_valid);
+
+int fsapi_options_init(
+		void **const out_custom_mount_options);
+
+void fsapi_options_deinit(
+		void **const custom_mount_optionsp);
+
+int fsapi_options_parse_special_mount_option(
+		const char *const name,
+		const size_t name_length,
+		const char *const value,
+		const size_t value_length,
+		void *const custom_mount_options,
+		sys_bool *const out_parsed);
+
 int fsapi_options_parse_custom_mount_option(
 		const char *name,
 		size_t name_length,
@@ -138,19 +172,21 @@ typedef struct fsapi_node fsapi_node;
 typedef enum {
 	FSAPI_NODE_ATTRIBUTE_TYPE_SIZE                          = 0x0001,
 	FSAPI_NODE_ATTRIBUTE_TYPE_ALLOCATED_SIZE                = 0x0002,
-	FSAPI_NODE_ATTRIBUTE_TYPE_LINK_COUNT                    = 0x0004,
-	FSAPI_NODE_ATTRIBUTE_TYPE_INODE_NUMBER                  = 0x0008,
-	FSAPI_NODE_ATTRIBUTE_TYPE_MODE                          = 0x0010,
-	FSAPI_NODE_ATTRIBUTE_TYPE_UID                           = 0x0020,
-	FSAPI_NODE_ATTRIBUTE_TYPE_GID                           = 0x0040,
-	FSAPI_NODE_ATTRIBUTE_TYPE_CREATION_TIME                 = 0x0080,
-	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_STATUS_CHANGE_TIME       = 0x0100,
-	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_DATA_CHANGE_TIME         = 0x0200,
-	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_DATA_ACCESS_TIME         = 0x0400,
-	FSAPI_NODE_ATTRIBUTE_TYPE_BSD_FLAGS                     = 0x0400,
-	FSAPI_NODE_ATTRIBUTE_TYPE_WINDOWS_FLAGS                 = 0x0800,
-	FSAPI_NODE_ATTRIBUTE_TYPE_SYMLINK_TARGET                = 0x1000,
-	FSAPI_NODE_ATTRIBUTE_TYPE_ALL                           = 0x1FFF
+	FSAPI_NODE_ATTRIBUTE_TYPE_ALLOCATION_BLOCK_SIZE         = 0x0004,
+	FSAPI_NODE_ATTRIBUTE_TYPE_LINK_COUNT                    = 0x0008,
+	FSAPI_NODE_ATTRIBUTE_TYPE_INODE_NUMBER                  = 0x0010,
+	FSAPI_NODE_ATTRIBUTE_TYPE_DEVICE_NUMBER                 = 0x0020,
+	FSAPI_NODE_ATTRIBUTE_TYPE_MODE                          = 0x0040,
+	FSAPI_NODE_ATTRIBUTE_TYPE_UID                           = 0x0080,
+	FSAPI_NODE_ATTRIBUTE_TYPE_GID                           = 0x0100,
+	FSAPI_NODE_ATTRIBUTE_TYPE_CREATION_TIME                 = 0x0200,
+	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_STATUS_CHANGE_TIME       = 0x0400,
+	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_DATA_CHANGE_TIME         = 0x0800,
+	FSAPI_NODE_ATTRIBUTE_TYPE_LAST_DATA_ACCESS_TIME         = 0x1000,
+	FSAPI_NODE_ATTRIBUTE_TYPE_BSD_FLAGS                     = 0x2000,
+	FSAPI_NODE_ATTRIBUTE_TYPE_WINDOWS_FLAGS                 = 0x4000,
+	FSAPI_NODE_ATTRIBUTE_TYPE_SYMLINK_TARGET                = 0x8000,
+	FSAPI_NODE_ATTRIBUTE_TYPE_ALL                           = 0xFFFF
 } fsapi_node_attribute_types;
 
 typedef struct {
@@ -191,6 +227,11 @@ typedef struct {
 	u64 allocated_size;
 
 	/**
+	 * The size of an allocation block on disk, in bytes.
+	 */
+	u64 allocation_block_size;
+
+	/**
 	 * The number of links of the node.
 	 */
 	u64 link_count;
@@ -199,6 +240,14 @@ typedef struct {
 	 * The UNIX inode number of the node.
 	 */
 	u64 inode_number;
+
+	/**
+	 * The device number of a block/character device node.
+	 */
+	struct {
+		u64 major;
+		u64 minor;
+	} device_number;
 
 	/**
 	 * The UNIX mode of the node.
@@ -281,8 +330,6 @@ typedef struct {
 	size_t symlink_target_length;
 } fsapi_node_attributes;
 
-typedef sys_iohandler fsapi_iohandler;
-
 typedef enum {
 	FSAPI_RENAME_FLAG_EXCHANGE = 0x1,
 	FSAPI_RENAME_FLAG_NOREPLACE = 0x2,
@@ -296,16 +343,20 @@ typedef enum {
 } fsapi_node_extended_attribute_flags;
 
 /**
- * Context for the buffer I/O handler.
+ * Context for the buffer I/O target.
  */
 typedef struct {
-	union {
-		char *rw;
-		const char *ro;
-	} buf;
+	char *buf;
 	size_t remaining_size;
-	sys_bool is_read;
-} fsapi_iohandler_buffer_context;
+} fsapi_iotarget_buffer_context;
+
+/**
+ * Context for the buffer I/O source.
+ */
+typedef struct {
+	const char *buf;
+	size_t remaining_size;
+} fsapi_iosource_buffer_context;
 
 /**
  * Options specification for the fsapi implementation.
@@ -313,11 +364,11 @@ typedef struct {
 extern fsapi_options_specification fsapi_options_spec;
 
 /**
- * I/O handler for the buffer I/O handler.
+ * I/O handler for the buffer I/O target.
  *
  * @param context
  *      (in) The context for the I/O target handler (for this handler this is an
- *      @ref fsapi_iohandler_buffer_context).
+ *      @ref fsapi_iotarget_buffer_context).
  * @param dev
  *      (in) The @ref sys_device for which this I/O operation is to be peformed.
  * @param offset
@@ -328,7 +379,7 @@ extern fsapi_options_specification fsapi_options_spec;
  * @return 0 on success and a non-0 @p errno value on failure.
  */
 FSAPI_VISIBILITY
-int fsapi_iohandler_buffer_handle_io(
+int fsapi_iotarget_buffer_handle_io(
 		void *context,
 		sys_device *dev,
 		u64 offset,
@@ -339,7 +390,7 @@ int fsapi_iohandler_buffer_handle_io(
  *
  * @param context
  *      (in) The context for the I/O target handler (for this handler this is an
- *      @ref fsapi_iohandler_buffer_context).
+ *      @ref fsapi_iotarget_buffer_context).
  * @param buffer
  *      (in) The buffer from which the data should be copied.
  * @param size
@@ -348,17 +399,39 @@ int fsapi_iohandler_buffer_handle_io(
  * @return 0 on success and a non-0 @p errno value on failure.
  */
 FSAPI_VISIBILITY
-int fsapi_iohandler_buffer_copy_data(
+int fsapi_iotarget_buffer_copy_data(
 		void *context,
 		const void *buffer,
+		size_t size);
+
+/**
+ * I/O handler for the buffer I/O source.
+ *
+ * @param context
+ *      (in) The context for the I/O source handler (for this handler this is an
+ *      @ref fsapi_iosource_buffer_context).
+ * @param dev
+ *      (in) The @ref sys_device for which this I/O operation is to be peformed.
+ * @param offset
+ *      (in) The byte offset in @p dev where the I/O should start.
+ * @param size
+ *      (in) The number of bytes to process.
+ *
+ * @return 0 on success and a non-0 @p errno value on failure.
+ */
+FSAPI_VISIBILITY
+int fsapi_iosource_buffer_handle_io(
+		void *context,
+		sys_device *dev,
+		u64 offset,
 		size_t size);
 
 /**
  * @brief Handler for getting data from the buffer (e.g.\ a write operation).
  *
  * @param context
- *      (in) The context for the I/O target handler (for this handler this is an
- *      @ref fsapi_iohandler_buffer_context).
+ *      (in) The context for the I/O source handler (for this handler this is an
+ *      @ref fsapi_iosource_buffer_context).
  * @param buffer
  *      (in) The buffer to which the data should be copied.
  * @param size
@@ -367,7 +440,7 @@ int fsapi_iohandler_buffer_copy_data(
  * @return 0 on success and a non-0 @p errno value on failure.
  */
 FSAPI_VISIBILITY
-int fsapi_iohandler_buffer_get_data(
+int fsapi_iosource_buffer_get_data(
 		void *context,
 		void *buffer,
 		size_t size);
@@ -646,9 +719,9 @@ int fsapi_node_get_raw_data(
  *      (in) The byte offset in the file where reading should start.
  * @param size
  *      (in) The number of bytes to read.
- * @param iohandler
- *      (in) The @ref fsapi_iohandler that will process the read parameters and
- *      perform the I/O.
+ * @param iotarget
+ *      (in) The @ref fsapi_iotarget of the read. The I/O target will perform
+ *      the I/O based on parameters passed to it.
  *
  * @return 0 on success and a non-0 @p errno value on failure.
  */
@@ -658,7 +731,7 @@ int fsapi_node_read(
 		fsapi_node *node,
 		u64 offset,
 		size_t size,
-		fsapi_iohandler *iohandler);
+		sys_iotarget *iotarget);
 
 FSAPI_VISIBILITY
 int fsapi_node_write(
@@ -666,7 +739,7 @@ int fsapi_node_write(
 		fsapi_node *node,
 		u64 offset,
 		size_t size,
-		fsapi_iohandler *iohandler);
+		sys_iosource *iosource);
 
 FSAPI_VISIBILITY
 int fsapi_node_sync(
@@ -774,11 +847,11 @@ int fsapi_node_list_extended_attributes(
  *      (in) The byte offset in the file where reading should start.
  * @param size
  *      (in) The number of bytes to read.
- * @param iohandler
- *      (in) (optional) The @ref fsapi_iohandler that will process the read
- *      parameters and perform the extended attribute I/O. If handling the I/O
- *      is not needed for this call (e.g. the caller only wants the attribute
- *      size) then @p NULL should be passed here.
+ * @param iotarget
+ *      (in) (optional) The @ref sys_iotarget for the read. The I/O target will
+ *      perform the extended attribute I/O based on parameters passed to it.
+ *      If I/O is not needed for this call (e.g. the caller only wants the
+ *      attribute size) then @p NULL should be passed here.
  * @param out_xattr_size
  *      (out) (optional) Pointer to a @ref u64 field that on successful return
  *      will receive the total size of the extended attribute.
@@ -793,7 +866,7 @@ int fsapi_node_read_extended_attribute(
 		size_t xattr_name_length,
 		u64 offset,
 		size_t size,
-		fsapi_iohandler *iohandler,
+		sys_iotarget *iotarget,
 		u64 *out_xattr_size);
 
 FSAPI_VISIBILITY
@@ -805,7 +878,7 @@ int fsapi_node_write_extended_attribute(
 		fsapi_node_extended_attribute_flags flags,
 		u64 offset,
 		size_t size,
-		fsapi_iohandler *iohandler);
+		sys_iosource *iosource);
 
 FSAPI_VISIBILITY
 int fsapi_node_remove_extended_attribute(
