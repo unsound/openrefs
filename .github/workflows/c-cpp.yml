@@ -849,3 +849,27 @@ jobs:
             sudo apt install -y --allow-unauthenticated linux-headers-${kernel}-amd64 || exit 1
             ( cd targets/linux && make KDIR=/lib/modules/${kernel}-amd64/build ) || exit 1
         done
+
+  build-debian-7_4-kernel:
+
+    runs-on: ubuntu-26.04
+
+    steps:
+    - uses: actions/checkout@v3
+    - name: make
+      run: |
+        sudo apt update || exit 1
+        sudo apt install -y apt-transport-https build-essential linux-headers-generic || exit 1
+        sudo sh -c 'echo "Package: *" >> /etc/apt/preferences.d/debian-low-priority'
+        sudo sh -c 'echo "Pin: release o=Debian" >> /etc/apt/preferences.d/debian-low-priority'
+        sudo sh -c 'echo "Pin-Priority: 100" >> /etc/apt/preferences.d/debian-low-priority'
+        for i in \
+          '7.4-1~exp1 7.4 20261227T023029Z experimental' \
+        ; do
+            read package kernel timestamp suite <<< "${i}"
+            echo "Attempting to build against kernel ${kernel}..."
+            sudo sh -c "echo 'deb https://snapshot.debian.org/archive/debian/${timestamp}/ ${suite} main' >> /etc/apt/sources.list" || exit 1
+            sudo apt -o Acquire::AllowInsecureRepositories=true -o Acquire::AllowDowngradeToInsecureRepositories=true -o Acquire::AllowUnauthenticated=true -o Acquire::Check-Valid-Until=false update || exit 1
+            sudo apt install -y --allow-unauthenticated linux-headers-${kernel}-amd64 || exit 1
+            ( cd targets/linux && make KDIR=/lib/modules/${kernel}-amd64/build ) || exit 1
+        done
