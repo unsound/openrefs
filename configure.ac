@@ -1,6 +1,6 @@
 AC_PREREQ(2.60)
-AC_INIT([openrefs],[2026.10.23],[catacombae@gmail.com])
-LIBREFS_VERSION="18"
+AC_INIT([openrefs],[2026.12.27],[catacombae@gmail.com])
+LIBREFS_VERSION="19"
 AC_CONFIG_SRCDIR([util/refsls.c])
 
 # Environment
